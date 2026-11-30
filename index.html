@@ -126,6 +126,12 @@ let _st;function save(){clearTimeout(_st);return new Promise(r=>{_st=setTimeout(
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const SU='https://ucjqkekcgdhcxvuewdbs.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjanFrZWtjZ2RoY3h2dWV3ZGJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjc4ODMsImV4cCI6MjExMTY0Mzg4M30.DuGQHIi5E4OKEitbuDNuOC2KKRM2VWGecXdK-4pvvXQ';
+const sess=()=>{try{return JSON.parse(localStorage.getItem('hs_sess')||'null')}catch(e){return null}};
+async function supa(n,b){const s=sess();if(!s)return null;try{const r=await fetch(SU+'/rest/v1/rpc/'+n,{method:'POST',headers:{'apikey':SK,'Authorization':'Bearer '+(s.access_token||s.token),'Content-Type':'application/json'},body:JSON.stringify(b||{})});return await r.json()}catch(e){return null}}
+function loginNote(cid,li){localStorage.setItem('pendingLesson',JSON.stringify({c:cid,li}));return `<div class="note" style="margin:10px 0">👋 المحاضرات للطلبة المسجلين بس. سجّل دخولك، ولو أول مرة اعمل حساب جديد، وبعدها استنى موافقة المستر.<br><a class="btn sm" style="margin-top:8px" href="exams.html?back=/">تسجيل الدخول / حساب جديد</a></div>`}
+function waitNote(st){return st==='rejected'?`<div class="note" style="margin:10px 0">❌ حسابك اترفض. لو في غلطة كلم المستر على واتساب.</div>`:`<div class="note" style="margin:10px 0">⏳ حسابك اتسجل ومستني موافقة المستر. أول ما يوافق هتقدر تشوف المحاضرات وتدخل الامتحانات.</div>`}
+async function playHtml(l){if(l.type=='file')return `<div class="player"><video controls controlsList="nodownload" src="${await mUrl(l.media)}"></video></div>`;return `<div class="player"><iframe allowfullscreen src="${esc(embed(l.url))}"></iframe></div>`}
 const waLink=(msg)=>{const n=(D.site.whatsapp||'').replace(/\D/g,'');return n?`https://wa.me/${n}?text=${encodeURIComponent(msg||'')}`:'#'};
 
 /* ---------- public site ---------- */
@@ -160,8 +166,12 @@ async function openCourse(id,li=0){
   const l=c.lessons[li];let player='<p style="padding:20px;text-align:center;color:var(--mut)">لا توجد محاضرات في هذا الكورس بعد.</p>';
   if(l){const locked=!l.free&&!admin&&!unlocked(c.id);
     if(locked)player=`<div class="note" style="margin:10px 0">🔒 هذه المحاضرة للمشتركين. للاشتراك تواصل مع المدرس على واتساب.<br><a class="btn sm" style="margin-top:8px" target="_blank" rel="noopener" href="${waLink('عايز أشترك في كورس: '+c.title)}">اشترك الآن</a><div class="row" style="margin-top:8px"><input type="text" id="codeIn" placeholder="عندك كود الكورس؟ اكتبه هنا" style="max-width:240px"><button class="btn sm" onclick="tryCode('${c.id}',${li})">فتح</button></div></div>`;
-    else if(l.type=='file'){player=`<div class="player"><video controls controlsList="nodownload" src="${await mUrl(l.media)}"></video></div>`}
-    else player=`<div class="player"><iframe allowfullscreen src="${esc(embed(l.url))}"></iframe></div>`}
+    else if(admin)player=await playHtml(l);
+    else{const s=sess();
+      if(!s)player=loginNote(c.id,li);
+      else{const st=await supa('my_status');
+        if(st!=='approved')player=waitNote(st);
+        else{player=await playHtml(l);supa('record_lesson_view',{p_course:c.title,p_lesson:l.title})}}}}
   $('mBody').innerHTML=`<h2>${esc(c.title)}</h2><p>${esc(c.desc)}</p>${player}${l&&l.desc?`<p>${esc(l.desc)}</p>`:''}<div class="lessons">${c.lessons.map((x,i)=>`<div class="lesson ${i==li?'on':''}" onclick="openCourse('${c.id}',${i})"><span class="n">${i+1}</span>${esc(x.title)}<span class="lock">${x.free?'مجانية':(unlocked(c.id)||admin?'':'🔒')}</span></div>`).join('')}</div>`;
 }
 /* simple per-course access codes (stored in this browser only) */
@@ -228,7 +238,7 @@ function exportAll(){const a=document.createElement('a');a.href=URL.createObject
 async function importAll(i){const f=i.files[0];if(!f)return;if(!confirm('هيتم استبدال المحتوى الحالي. متأكد؟'))return;D=JSON.parse(await f.text());await save();renderAdmin();renderSite();toast('تم الاسترجاع')}
 
 (async()=>{await openDB();try{D=await kvGet('data')}catch(e){D=null}if(!D)D=JSON.parse(JSON.stringify(DEFAULT));
- renderSite()})();
+ renderSite();try{const p=JSON.parse(localStorage.getItem('pendingLesson')||'null');if(p&&sess()){localStorage.removeItem('pendingLesson');openCourse(p.c,p.li||0)}}catch(e){}})();
 </script>
 <a href="exams.html" style="position:fixed;bottom:16px;left:16px;background:#1f3a8a;color:#fff;padding:12px 18px;border-radius:30px;text-decoration:none;font-weight:700;box-shadow:0 2px 8px #0004;z-index:99">📝 الامتحانات</a></body>
 </html>

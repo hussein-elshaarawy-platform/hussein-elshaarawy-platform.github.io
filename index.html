@@ -111,7 +111,7 @@ function kvSet(k,v){_q=_q.then(async()=>{
   const r=await fetch(GH+'content.json',{method:'PUT',headers:H(),body:JSON.stringify({message:'update content',content:b64u(JSON.stringify(v)),sha,branch:'main'})});
   if(!r.ok){toast('فشل الحفظ، اتأكد من الإنترنت');throw new Error('save')}else toast('اتحفظ (هيظهر للطلبة خلال دقيقة)')}).catch(()=>{});return _q}
 async function mUrl(id){return LOCAL[id]||id||''}
-async function addMedia(file){if(file.size>8*1024*1024){toast('الصورة كبيرة (أكتر من 8 ميجا). صغّرها الأول');throw new Error('big')}
+async function addMedia(file,maxMB){maxMB=maxMB||8;if(file.size>maxMB*1024*1024){toast('الملف كبير (الحد '+maxMB+' ميجا)');throw new Error('big')}
   const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const p='media/'+uid()+Date.now()+'.'+ext;
   const buf=new Uint8Array(await file.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));
   const r=await fetch(GH+p,{method:'PUT',headers:H(),body:JSON.stringify({message:'upload media',content:btoa(bin),branch:'main'})});
@@ -214,10 +214,10 @@ async function renderAdmin(){
        <div><label><input type="checkbox" ${l.free?'checked':''} onchange="D.courses[${ci}].lessons[${li}].free=this.checked;save()"> محاضرة مجانية (مفتوحة للكل)</label></div></div>
        <label>وصف / ملاحظات</label><input type="text" value="${esc(l.desc||'')}" oninput="D.courses[${ci}].lessons[${li}].desc=this.value;save()">
        <div class="row" style="margin-top:6px"><button class="btn alt sm" onclick="mvL(${ci},${li},-1)">↑</button><button class="btn alt sm" onclick="mvL(${ci},${li},1)">↓</button><button class="btn red sm" onclick="delLesson(${ci},${li})">حذف المحاضرة</button></div></div>`;
-    h+=`<div class="row"><button class="btn alt sm" onclick="addLink(${ci})">+ محاضرة (رابط يوتيوب)</button><span style="flex:1"></span><button class="btn alt sm" onclick="mv('courses',${ci},-1)">↑</button><button class="btn alt sm" onclick="mv('courses',${ci},1)">↓</button><button class="btn red sm" onclick="delCourse(${ci})">حذف الكورس</button></div></div>`}}
+    h+=`<div class="row"><button class="btn alt sm" onclick="addLink(${ci})">+ محاضرة (رابط يوتيوب)</button><label class="btn alt sm" style="cursor:pointer;margin:0">+ محاضرة (رفع فيديو)<input type="file" accept="video/*" multiple hidden onchange="addVideos(${ci},this)"></label><span style="flex:1"></span><button class="btn alt sm" onclick="mv('courses',${ci},-1)">↑</button><button class="btn alt sm" onclick="mv('courses',${ci},1)">↓</button><button class="btn red sm" onclick="delCourse(${ci})">حذف الكورس</button></div></div>`}}
   if(tab=='news'){h+=`<p><button class="btn" onclick="D.news.unshift({id:uid(),text:''});save();renderAdmin();renderSite()">+ خبر جديد</button></p>`;
    D.news.forEach((n,i)=>h+=`<div class="item row"><input type="text" style="flex:1;min-width:200px" value="${esc(n.text)}" oninput="D.news[${i}].text=this.value;save();renderSite()"><button class="btn red sm" onclick="D.news.splice(${i},1);save();renderAdmin();renderSite()">حذف</button></div>`)}
-  if(tab=='backup'){h+=`<div class="note">المحتوى محفوظ أونلاين ويظهر للطلاب خلال دقيقة. الفيديوهات: ارفعها على يوتيوب (Unlisted) وحط الرابط في المحاضرة. خد نسخة احتياطية من وقت للتاني.</div><p class="row"><button class="btn" onclick="exportAll()">⬇ تنزيل نسخة احتياطية</button><label class="btn alt" style="cursor:pointer;color:var(--ink)">⬆ استرجاع نسخة<input type="file" accept=".json" hidden onchange="importAll(this)"></label></p>`}
+  if(tab=='backup'){h+=`<div class="note">المحتوى محفوظ أونلاين ويظهر للطلاب خلال دقيقة. الفيديوهات: المقاطع القصيرة (لحد ٢٥ ميجا) ارفعها مباشرة بزرار "رفع فيديو" في الكورس. المحاضرات الطويلة ارفعها على يوتيوب (Unlisted) وحط الرابط. خد نسخة احتياطية من وقت للتاني.</div><p class="row"><button class="btn" onclick="exportAll()">⬇ تنزيل نسخة احتياطية</button><label class="btn alt" style="cursor:pointer;color:var(--ink)">⬆ استرجاع نسخة<input type="file" accept=".json" hidden onchange="importAll(this)"></label></p>`}
   A.innerHTML=h;
 }
 function fld(l,k,v){return `<div><label>${l}</label><input type="text" value="${esc(v)}" oninput="D.site['${k}']=this.value;save();renderSite()"></div>`}
@@ -231,7 +231,9 @@ function addCourse(){D.courses.unshift({id:uid(),title:'كورس جديد',grade
 async function delCourse(i){if(!confirm('حذف الكورس بكل محاضراته؟'))return;const c=D.courses[i];await delMedia(c.cover);for(const l of c.lessons)await delMedia(l.media);D.courses.splice(i,1);await save();renderAdmin();renderSite()}
 async function setCover(i,inp){if(!inp.files[0])return;await delMedia(D.courses[i].cover);D.courses[i].cover=await addMedia(inp.files[0]);await save();renderAdmin();renderSite()}
 function addLink(ci){D.courses[ci].lessons.push({id:uid(),title:'محاضرة جديدة',type:'url',url:'',free:false,desc:''});save();renderAdmin();renderSite()}
-async function addVideos(ci,inp){for(const f of inp.files){toast('جاري رفع '+f.name);D.courses[ci].lessons.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),type:'file',media:await addMedia(f),free:false,desc:''})}await save();renderAdmin();renderSite();toast('تم رفع الفيديو')}
+async function addVideos(ci,inp){let n=0;for(const f of inp.files){if(f.size>25*1024*1024){alert('"'+f.name+'" أكبر من ٢٥ ميجا. الفيديوهات الطويلة (المحاضرات) ارفعها على يوتيوب Unlisted وحط اللينك بزرار "رابط يوتيوب" — الرفع المباشر للمقاطع القصيرة بس.');continue}
+  try{toast('جاري رفع '+f.name+' … استنى لما يخلص');D.courses[ci].lessons.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),type:'file',media:await addMedia(f,25),free:false,desc:''});n++}catch(e){}}
+  if(n){await save();renderAdmin();renderSite();toast('تم رفع الفيديو ✔')}inp.value=''}
 async function delLesson(ci,li){if(!confirm('حذف المحاضرة؟'))return;await delMedia(D.courses[ci].lessons[li].media);D.courses[ci].lessons.splice(li,1);await save();renderAdmin();renderSite()}
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 function exportAll(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='platform-backup.json';a.click()}

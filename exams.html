@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 <div id="msg" class="msg"></div>
 <div id="auth" class="card hide">
  <div class="tabs"><button class="s on" id="tLogin">دخول</button><button class="s" id="tSignup">حساب جديد</button></div>
- <div id="nameWrap" class="hide"><input id="name" placeholder="الاسم بالكامل" autocomplete="name"></div>
+ <div id="nameWrap" class="hide"><input id="name" placeholder="الاسم بالكامل" autocomplete="name"><input id="phone" type="tel" placeholder="رقم الموبايل" autocomplete="tel" dir="ltr" inputmode="tel"></div>
  <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr">
  <input id="pass" type="password" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="current-password" dir="ltr">
  <button class="p" id="go">دخول</button>
@@ -50,10 +50,10 @@ const rpc=(n,a)=>api('/rest/v1/rpc/'+n,{method:'POST',body:JSON.stringify(a||{})
 function errAr(e){const m=String(e.message||e);if(/Invalid login/i.test(m))return'الإيميل أو كلمة السر غلط';if(/already registered|already been/i.test(m))return'الإيميل ده مسجل قبل كده، سجّل دخول';if(/at least 6|weak/i.test(m))return'كلمة السر قصيرة (6 حروف على الأقل)';if(/valid email|invalid format/i.test(m))return'اكتب إيميل صحيح';if(/rate limit|too many/i.test(m))return'محاولات كتير، استنى شوية وجرّب تاني';if(/Failed to fetch|NetworkError/i.test(m))return'مشكلة في الاتصال، جرّب تاني';return m}
 function setMode(m){mode=m;$('#tLogin').classList.toggle('on',m==='login');$('#tSignup').classList.toggle('on',m==='signup');$('#nameWrap').classList.toggle('hide',m!=='signup');$('#go').textContent=m==='login'?'دخول':'إنشاء الحساب';msg('')}
 $('#tLogin').onclick=()=>setMode('login');$('#tSignup').onclick=()=>setMode('signup');
-$('#go').onclick=async()=>{msg('');const email=$('#email').value.trim(),password=$('#pass').value,name=$('#name').value.trim();
- if(!email||!password)return msg('اكتب الإيميل وكلمة السر');if(mode==='signup'&&!name)return msg('اكتب اسمك بالكامل');
+$('#go').onclick=async()=>{msg('');const email=$('#email').value.trim(),password=$('#pass').value,name=$('#name').value.trim(),phone=$('#phone').value.trim();
+ if(!email||!password)return msg('اكتب الإيميل وكلمة السر');if(mode==='signup'&&!name)return msg('اكتب اسمك بالكامل');if(mode==='signup'&&!/^[0-9+\s-]{8,16}$/.test(phone))return msg('اكتب رقم موبايل صحيح');
  $('#go').disabled=true;try{
-  if(mode==='signup'){const r=await raw('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{full_name:name}})});
+  if(mode==='signup'){const r=await raw('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{full_name:name,phone:phone}})});
    if(!r.ok)throw new Error(r.j.msg||r.j.message||r.j.error_description||JSON.stringify(r.j));
    if(!r.j.access_token){return msg('تم إنشاء الحساب. لو لسه مدخلتش، دوس دخول.',true)}
    save({access_token:r.j.access_token,refresh_token:r.j.refresh_token,exp:Date.now()+r.j.expires_in*1000})}
@@ -90,7 +90,7 @@ async function results(){const B=$('#body');B.innerHTML='<div class="card muted"
  try{const ex=await api('/rest/v1/exams?select=id,title&order=created_at.desc');const rs=await rpc('admin_results',{p_exam:null});window._rs=rs;
  B.innerHTML=`<div class="card"><select id="f" onchange="drawRes()"><option value="">كل الامتحانات</option>${ex.map(e=>`<option>${esc(e.title)}</option>`).join('')}</select><div id="tbl"></div></div>`;drawRes()}catch(e){B.innerHTML='<div class="card">'+esc(errAr(e))+'</div>'}}
 function drawRes(){const f=$('#f').value;const r=window._rs.filter(x=>!f||x.exam===f);
- $('#tbl').innerHTML=r.length?`<div class="muted">${r.length} محاولة</div><div style="overflow:auto"><table><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>الوقت</th><th>التاريخ</th></tr>`+r.map(x=>`<tr><td>${esc(x.student)}<br><small class="muted" dir="ltr">${esc(x.email)}</small></td><td>${esc(x.exam)}</td><td><b>${x.score}/${x.total}</b></td><td>${fmt(x.duration_sec)}</td><td>${new Date(x.finished_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}</td></tr>`).join('')+'</table></div>':'<div class="muted">لسه محدش دخل امتحان.</div>'}
+ $('#tbl').innerHTML=r.length?`<div class="muted">${r.length} محاولة</div><div style="overflow:auto"><table><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>الوقت</th><th>التاريخ</th></tr>`+r.map(x=>`<tr><td>${esc(x.student)}<br><small class="muted" dir="ltr">${esc(x.email)}<br>${esc(x.phone)}</small></td><td>${esc(x.exam)}</td><td><b>${x.score}/${x.total}</b></td><td>${fmt(x.duration_sec)}</td><td>${new Date(x.finished_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}</td></tr>`).join('')+'</table></div>':'<div class="muted">لسه محدش دخل امتحان.</div>'}
 let QB=[];
 async function mng(){const B=$('#body');QB=[{q:'',options:['','','',''],correct:0}];
  let list=[];try{list=await api('/rest/v1/exams?select=id,title,published,duration_min,questions&order=created_at.desc')}catch(e){}

@@ -230,5 +230,5 @@ async function importAll(i){const f=i.files[0];if(!f)return;if(!confirm('هيت�
 (async()=>{await openDB();try{D=await kvGet('data')}catch(e){D=null}if(!D)D=JSON.parse(JSON.stringify(DEFAULT));
  renderSite()})();
 </script>
-</body>
+<a href="exams.html" style="position:fixed;bottom:16px;left:16px;background:#1f3a8a;color:#fff;padding:12px 18px;border-radius:30px;text-decoration:none;font-weight:700;box-shadow:0 2px 8px #0004;z-index:99">📝 الامتحانات</a></body>
 </html>

@@ -127,11 +127,29 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.sty
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const SU='https://ucjqkekcgdhcxvuewdbs.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjanFrZWtjZ2RoY3h2dWV3ZGJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjc4ODMsImV4cCI6MjExMTY0Mzg4M30.DuGQHIi5E4OKEitbuDNuOC2KKRM2VWGecXdK-4pvvXQ';
+const WORKER='https://hussein-video-gate.husseinelshaarawyplatform-bff.workers.dev',IKUP='https://upload.imagekit.io/api/v1/files/upload';
 const sess=()=>{try{return JSON.parse(localStorage.getItem('hs_sess')||'null')}catch(e){return null}};
+async function freshToken(){const s=sess();if(!s)return null;
+  if(s.access_token&&s.expires_at&&s.expires_at*1000>Date.now()+60000)return s.access_token;
+  if(s.refresh_token){try{const r=await fetch(SU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});if(r.ok){const j=await r.json();localStorage.setItem('hs_sess',JSON.stringify(j));return j.access_token}}catch(e){}}
+  return s.access_token||null}
+async function ikUpload(file){
+  const t=await freshToken();if(!t){toast('سجّل دخول الأول');throw new Error('auth')}
+  const g=await fetch(WORKER+'/sign-upload',{method:'POST',headers:{'Authorization':'Bearer '+t}});
+  if(!g.ok){toast('فشل تجهيز الرفع');throw new Error('sig')}
+  const sg=await g.json();
+  const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const fd=new FormData();
+  fd.append('file',file);fd.append('fileName',uid()+Date.now()+'.'+ext);fd.append('folder','/lectures');
+  fd.append('publicKey',sg.publicKey);fd.append('signature',sg.signature);fd.append('expire',sg.expire);fd.append('token',sg.token);
+  fd.append('isPrivateFile','true');
+  const r=await fetch(IKUP,{method:'POST',body:fd});const j=await r.json();
+  if(!r.ok||!j.filePath){toast('فشل الرفع: '+(j.message||r.status));throw new Error('up')}
+  return j.filePath.replace(/^\//,'')}
 async function supa(n,b){const s=sess();if(!s)return null;try{const r=await fetch(SU+'/rest/v1/rpc/'+n,{method:'POST',headers:{'apikey':SK,'Authorization':'Bearer '+(s.access_token||s.token),'Content-Type':'application/json'},body:JSON.stringify(b||{})});return await r.json()}catch(e){return null}}
 function loginNote(cid,li){localStorage.setItem('pendingLesson',JSON.stringify({c:cid,li}));return `<div class="note" style="margin:10px 0">👋 المحاضرات للطلبة المسجلين بس. سجّل دخولك، ولو أول مرة اعمل حساب جديد، وبعدها استنى موافقة المستر.<br><a class="btn sm" style="margin-top:8px" href="exams.html?back=/">تسجيل الدخول / حساب جديد</a></div>`}
 function waitNote(st){return st==='rejected'?`<div class="note" style="margin:10px 0">❌ حسابك اترفض. لو في غلطة كلم المستر على واتساب.</div>`:`<div class="note" style="margin:10px 0">⏳ حسابك اتسجل ومستني موافقة المستر. أول ما يوافق هتقدر تشوف المحاضرات وتدخل الامتحانات.</div>`}
-async function playHtml(l){if(l.type=='file')return `<div class="player"><video controls controlsList="nodownload" src="${await mUrl(l.media)}"></video></div>`;return `<div class="player"><iframe allowfullscreen src="${esc(embed(l.url))}"></iframe></div>`}
+async function playHtml(l){if(l.type=='file'){const _t=await freshToken();return `<div class="player"><video controls controlsList="nodownload" src="${WORKER}/v/${l.media}?t=${_t}"></video></div>`}return `<div class="player"><iframe allowfullscreen src="${esc(embed(l.url))}"></iframe></div>`}
 const waLink=(msg)=>{const n=(D.site.whatsapp||'').replace(/\D/g,'');return n?`https://wa.me/${n}?text=${encodeURIComponent(msg||'')}`:'#'};
 
 /* ---------- public site ---------- */
@@ -232,7 +250,7 @@ async function delCourse(i){if(!confirm('حذف الكورس بكل محاضرا
 async function setCover(i,inp){if(!inp.files[0])return;await delMedia(D.courses[i].cover);D.courses[i].cover=await addMedia(inp.files[0]);await save();renderAdmin();renderSite()}
 function addLink(ci){D.courses[ci].lessons.push({id:uid(),title:'محاضرة جديدة',type:'url',url:'',free:false,desc:''});save();renderAdmin();renderSite()}
 async function addVideos(ci,inp){let n=0;for(const f of inp.files){if(f.size>25*1024*1024){alert('"'+f.name+'" أكبر من ٢٥ ميجا. الفيديوهات الطويلة (المحاضرات) ارفعها على يوتيوب Unlisted وحط اللينك بزرار "رابط يوتيوب" — الرفع المباشر للمقاطع القصيرة بس.');continue}
-  try{toast('جاري رفع '+f.name+' … استنى لما يخلص');D.courses[ci].lessons.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),type:'file',media:await addMedia(f,25),free:false,desc:''});n++}catch(e){}}
+  try{toast('جاري رفع '+f.name+' … استنى لما يخلص');D.courses[ci].lessons.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),type:'file',media:await ikUpload(f),free:false,desc:''});n++}catch(e){}}
   if(n){await save();renderAdmin();renderSite();toast('تم رفع الفيديو ✔')}inp.value=''}
 async function delLesson(ci,li){if(!confirm('حذف المحاضرة؟'))return;await delMedia(D.courses[ci].lessons[li].media);D.courses[ci].lessons.splice(li,1);await save();renderAdmin();renderSite()}
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});

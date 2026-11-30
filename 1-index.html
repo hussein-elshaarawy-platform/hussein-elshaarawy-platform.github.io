@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة مستر حسين الشعراوي</title>
+<style>
+:root{--c:#1e5eff;--bg:#f5f7fb;--ink:#14213d;--mut:#6b7488;--card:#fff;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Cairo,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+button,input,select,textarea{font:inherit}
+header.top{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 10px #0001;display:flex;align-items:center;gap:12px;padding:10px 20px}
+header.top img{height:42px;width:42px;border-radius:50%;object-fit:cover}
+header.top b{font-size:18px}
+header.top nav{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+header.top nav a{padding:6px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+header.top nav a:hover{background:var(--bg)}
+.btn{background:var(--c);color:#fff;border:0;border-radius:12px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block;font-weight:600}
+.btn.alt{background:#e8edf8;color:var(--ink)}.btn.red{background:#d93a3a}.btn.sm{padding:5px 12px;font-size:14px}
+.hero{background:linear-gradient(135deg,var(--c),#0b2a7a);color:#fff;padding:50px 20px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,44px)}.hero p{margin:6px auto;max-width:640px;opacity:.92;font-size:18px}
+.hero .btn{background:#fff;color:var(--c);margin:14px 5px 0}
+section{max-width:1100px;margin:0 auto;padding:32px 18px}
+h2{font-size:26px;margin:0 0 18px;border-inline-start:6px solid var(--c);padding-inline-start:10px}
+.slider{position:relative;max-width:1100px;margin:22px auto 0;padding:0 18px}
+.slider .slide{border-radius:var(--r);overflow:hidden;position:relative;background:#000;aspect-ratio:16/6}
+.slider img{width:100%;height:100%;object-fit:cover;display:block}
+.slider .cap{position:absolute;bottom:0;inset-inline:0;padding:12px 18px;background:linear-gradient(transparent,#000a);color:#fff;font-weight:700}
+.slider .nav{position:absolute;top:50%;transform:translateY(-50%);background:#fffd;border:0;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:20px}
+.dots{text-align:center;margin-top:8px}.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c3cadb;margin:0 3px;cursor:pointer}.dots i.on{background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 3px 14px #14213d14;overflow:hidden;display:flex;flex-direction:column}
+.card .cv{aspect-ratio:16/9;background:linear-gradient(135deg,#cfd9f7,#e9eefc);display:flex;align-items:center;justify-content:center;font-size:42px}
+.card .cv img{width:100%;height:100%;object-fit:cover}
+.card .bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{display:inline-block;background:#e8edf8;color:var(--c);border-radius:20px;padding:1px 10px;font-size:13px;width:fit-content}
+.price{font-weight:800;color:var(--c);font-size:18px}
+.news{background:#fff;border-radius:var(--r);padding:12px 16px;margin-bottom:10px;box-shadow:0 2px 8px #0001;border-inline-start:5px solid var(--c)}
+.about{display:grid;gap:22px;grid-template-columns:1fr}.about p{white-space:pre-wrap;font-size:17px}
+footer{background:#14213d;color:#cfd6e8;text-align:center;padding:26px 14px;margin-top:30px}
+footer a{color:#fff}
+.modal{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:var(--r);width:100%;max-width:960px;padding:18px;position:relative}
+.x{position:absolute;top:10px;inset-inline-start:10px}
+.player{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;margin:10px 0}
+.player video,.player iframe{width:100%;height:100%;border:0}
+.lessons{display:grid;gap:8px}
+.lesson{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 14px;cursor:pointer}
+.lesson.on{outline:2px solid var(--c)}.lesson span.n{background:var(--c);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:14px;flex:none}
+.lock{color:var(--mut);font-size:13px;margin-inline-start:auto}
+/* admin */
+#admin{display:none;background:#fff;border-bottom:4px solid var(--c)}
+#admin.on{display:block}
+#admin .in{max-width:1100px;margin:0 auto;padding:16px 18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:0;background:var(--bg);padding:8px 14px;border-radius:10px;cursor:pointer}.tabs button.on{background:var(--c);color:#fff}
+.f{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+label{display:block;font-size:14px;color:var(--mut)}
+input[type=text],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;padding:8px 10px;border:1px solid #cdd4e4;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{border:1px solid #dde3f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfcff}
+.thumb{height:56px;border-radius:8px}
+.note{background:#fff7e0;border-radius:10px;padding:8px 12px;font-size:14px}
+#toast{position:fixed;bottom:18px;inset-inline-start:18px;background:#14213d;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:99}
+</style>
+</head>
+<body>
+<header class="top">
+  <img id="logo" alt="" style="display:none">
+  <b id="hName"></b>
+  <nav>
+    <a href="#courses">الكورسات</a><a href="#news">الأخبار</a><a href="#about">عن المدرس</a><a href="#contact">تواصل معنا</a>
+    <button class="btn alt sm" id="adminBtn">⚙ لوحة التحكم</button>
+  </nav>
+</header>
+
+<div id="admin"><div class="in" id="adminIn"></div></div>
+
+<div class="hero">
+  <h1 id="hTitle"></h1>
+  <p id="hTag"></p>
+  <a class="btn" href="#courses">تصفح الكورسات</a>
+  <a class="btn" id="hWa" target="_blank" rel="noopener">تواصل واتساب</a>
+</div>
+<div class="slider" id="slider"></div>
+
+<section id="courses"><h2>الكورسات</h2><div class="grid" id="cGrid"></div></section>
+<section id="news"><h2>آخر الأخبار والإعلانات</h2><div id="nList"></div></section>
+<section id="about"><h2>عن المدرس</h2><div class="about"><p id="aboutTxt"></p></div></section>
+<footer id="contact"><div id="fTxt"></div></footer>
+
+<div class="modal" id="modal"><div class="box"><button class="btn alt sm x" onclick="closeM()">✕ إغلاق</button><div id="mBody"></div></div></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- storage (Supabase: shared for all students) ---------- */
+const OWNER='hussein-elshaarawy-platform',REPO='hussein-elshaarawy-platform.github.io',GH='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+let TOKEN=localStorage.getItem('ghtok')||'';const LOCAL={};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const H=()=>({'Authorization':'Bearer '+TOKEN,'Accept':'application/vnd.github+json'});
+const b64u=s=>{const b=new TextEncoder().encode(s);let r='';b.forEach(c=>r+=String.fromCharCode(c));return btoa(r)};
+const fromB64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+async function openDB(){}
+async function kvGet(k){
+  if(TOKEN){try{const r=await fetch(GH+'content.json?ref=main&t='+Date.now(),{headers:H(),cache:'no-store'});if(r.ok){const j=await r.json();return JSON.parse(fromB64(j.content))}}catch(e){}}
+  const r=await fetch('content.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}
+let _q=Promise.resolve();
+function kvSet(k,v){_q=_q.then(async()=>{
+  const g=await fetch(GH+'content.json?ref=main&t='+Date.now(),{headers:H(),cache:'no-store'});const sha=g.ok?(await g.json()).sha:undefined;
+  const r=await fetch(GH+'content.json',{method:'PUT',headers:H(),body:JSON.stringify({message:'update content',content:b64u(JSON.stringify(v)),sha,branch:'main'})});
+  if(!r.ok){toast('فشل الحفظ، اتأكد من الإنترنت');throw new Error('save')}else toast('اتحفظ (هيظهر للطلبة خلال دقيقة)')}).catch(()=>{});return _q}
+async function mUrl(id){return LOCAL[id]||id||''}
+async function addMedia(file){if(file.size>8*1024*1024){toast('الصورة كبيرة (أكتر من 8 ميجا). صغّرها الأول');throw new Error('big')}
+  const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const p='media/'+uid()+Date.now()+'.'+ext;
+  const buf=new Uint8Array(await file.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));
+  const r=await fetch(GH+p,{method:'PUT',headers:H(),body:JSON.stringify({message:'upload media',content:btoa(bin),branch:'main'})});
+  if(!r.ok){toast('فشل الرفع');throw new Error('up')}LOCAL[p]=URL.createObjectURL(file);return p}
+async function delMedia(u){if(!u||!u.startsWith('media/'))return;try{const g=await fetch(GH+u+'?ref=main',{headers:H()});if(!g.ok)return;const sha=(await g.json()).sha;await fetch(GH+u,{method:'DELETE',headers:H(),body:JSON.stringify({message:'delete media',sha,branch:'main'})})}catch(e){}}
+const DEFAULT={site:{name:'منصة مستر حسين الشعراوي',teacher:'مستر حسين الشعراوي',subject:'',tagline:'شرح مبسط، متابعة مستمرة، ونتائج مضمونة بإذن الله',about:'اكتب هنا نبذة عن المدرس: خبرته، طريقة شرحه، ونتائج طلابه.',whatsapp:'',phone:'',footer:'جميع الحقوق محفوظة',color:'#1e5eff',logo:'',},
+posters:[],news:[{id:uid(),text:'مرحبا بكم في المنصة! تابعوا الكورسات الجديدة قريبا.'}],
+courses:[{id:uid(),title:'كورس تجريبي',grade:'الصف الثالث الثانوي',price:'200',desc:'عدّل أو احذف هذا الكورس من لوحة التحكم.',cover:'',lessons:[]}]};
+let D, admin=false, tab='site';
+
+let _st;function save(){clearTimeout(_st);return new Promise(r=>{_st=setTimeout(async()=>{if(admin){try{await kvSet('data',D)}catch(e){}}r()},1500)})}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const waLink=(msg)=>{const n=(D.site.whatsapp||'').replace(/\D/g,'');return n?`https://wa.me/${n}?text=${encodeURIComponent(msg||'')}`:'#'};
+
+/* ---------- public site ---------- */
+let slideI=0,slideT;
+async function renderSite(){
+  const s=D.site;document.documentElement.style.setProperty('--c',s.color||'#1e5eff');
+  document.title=s.name;$('hName').textContent=s.name;$('hTitle').textContent=s.teacher+(s.subject?' | '+s.subject:'');$('hTag').textContent=s.tagline;
+  const lg=$('logo');if(s.logo){lg.src=await mUrl(s.logo);lg.style.display=''}else lg.style.display='none';
+  $('hWa').href=waLink('السلام عليكم، عايز أستفسر عن الكورسات');$('hWa').style.display=s.whatsapp?'':'none';
+  $('aboutTxt').textContent=s.about;
+  $('fTxt').innerHTML=`<p>${esc(s.footer)}</p>`+(s.phone?`<p>📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>`:'')+(s.whatsapp?`<p><a target="_blank" rel="noopener" href="${waLink('')}">واتساب</a></p>`:'');
+  // posters
+  const sl=$('slider');clearInterval(slideT);
+  if(!D.posters.length){sl.innerHTML='';sl.style.display='none'}else{
+    sl.style.display='';const urls=await Promise.all(D.posters.map(p=>mUrl(p.media)));
+    const show=()=>{const p=D.posters[slideI%D.posters.length];sl.innerHTML=`<div class="slide"><img src="${urls[slideI%urls.length]}" alt="">${p.caption?`<div class="cap">${esc(p.caption)}</div>`:''}</div>`+(D.posters.length>1?`<button class="nav" style="right:28px" onclick="slide(1)">›</button><button class="nav" style="left:28px" onclick="slide(-1)">‹</button><div class="dots">${D.posters.map((_,i)=>`<i class="${i==slideI%D.posters.length?'on':''}" onclick="slideI=${i};show()"></i>`).join('')}</div>`:'')};
+    window.show=show;window.slide=d=>{slideI=(slideI+d+D.posters.length)%D.posters.length;show()};show();
+    if(D.posters.length>1)slideT=setInterval(()=>{slideI++;show()},5000)}
+  // courses
+  const g=$('cGrid');g.innerHTML='';
+  if(!D.courses.length)g.innerHTML='<p>لا توجد كورسات بعد.</p>';
+  for(const c of D.courses){const u=await mUrl(c.cover);const el=document.createElement('div');el.className='card';
+    el.innerHTML=`<div class="cv">${u?`<img src="${u}" alt="">`:'📚'}</div><div class="bd"><span class="tag">${esc(c.grade)}</span><b>${esc(c.title)}</b><div style="color:var(--mut);font-size:14px">${esc(c.desc)}</div><div style="color:var(--mut);font-size:13px">${c.lessons.length} محاضرة</div><div class="price">${c.price?esc(c.price)+' جنيه':'مجاني'}</div><button class="btn">ادخل الكورس</button></div>`;
+    el.querySelector('button').onclick=()=>openCourse(c.id);g.appendChild(el)}
+  $('news').style.display=D.news.length?'':'none';
+  $('nList').innerHTML=D.news.map(n=>`<div class="news">${esc(n.text)}</div>`).join('');
+}
+function closeM(){$('modal').classList.remove('on');$('mBody').innerHTML=''}
+function embed(u){let m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);if(m)return `https://www.youtube.com/embed/${m[1]}`;m=u.match(/vimeo\.com\/(\d+)/);if(m)return `https://player.vimeo.com/video/${m[1]}`;return u}
+async function openCourse(id,li=0){
+  const c=D.courses.find(x=>x.id==id);if(!c)return;$('modal').classList.add('on');
+  const l=c.lessons[li];let player='<p style="padding:20px;text-align:center;color:var(--mut)">لا توجد محاضرات في هذا الكورس بعد.</p>';
+  if(l){const locked=!l.free&&!admin&&!unlocked(c.id);
+    if(locked)player=`<div class="note" style="margin:10px 0">🔒 هذه المحاضرة للمشتركين. للاشتراك تواصل مع المدرس على واتساب.<br><a class="btn sm" style="margin-top:8px" target="_blank" rel="noopener" href="${waLink('عايز أشترك في كورس: '+c.title)}">اشترك الآن</a><div class="row" style="margin-top:8px"><input type="text" id="codeIn" placeholder="عندك كود الكورس؟ اكتبه هنا" style="max-width:240px"><button class="btn sm" onclick="tryCode('${c.id}',${li})">فتح</button></div></div>`;
+    else if(l.type=='file'){player=`<div class="player"><video controls controlsList="nodownload" src="${await mUrl(l.media)}"></video></div>`}
+    else player=`<div class="player"><iframe allowfullscreen src="${esc(embed(l.url))}"></iframe></div>`}
+  $('mBody').innerHTML=`<h2>${esc(c.title)}</h2><p>${esc(c.desc)}</p>${player}${l&&l.desc?`<p>${esc(l.desc)}</p>`:''}<div class="lessons">${c.lessons.map((x,i)=>`<div class="lesson ${i==li?'on':''}" onclick="openCourse('${c.id}',${i})"><span class="n">${i+1}</span>${esc(x.title)}<span class="lock">${x.free?'مجانية':(unlocked(c.id)||admin?'':'🔒')}</span></div>`).join('')}</div>`;
+}
+/* simple per-course access codes (stored in this browser only) */
+function tryCode(cid,li){const c=D.courses.find(x=>x.id==cid);if(c.code&&$('codeIn').value.trim()===c.code){localStorage.setItem('code-'+cid,c.code);openCourse(cid,li)}else toast('الكود غلط')}
+function unlocked(cid){const c=D.courses.find(x=>x.id==cid);if(!c||!c.code)return false;return localStorage.getItem('code-'+cid)===c.code}
+
+/* ---------- admin ---------- */
+$('adminBtn').onclick=async()=>{
+  if(admin){admin=false;$('admin').classList.remove('on');$('adminBtn').textContent='⚙ لوحة التحكم';return}
+  const chk=async t=>{try{const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO,{headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}});if(!r.ok)return false;const j=await r.json();return !!(j.permissions&&j.permissions.push)}catch(e){return false}};
+  if(!(TOKEN&&await chk(TOKEN))){const t=prompt('الصق مفتاح التعديل (مرة واحدة بس على الجهاز ده):');if(!t)return;if(!await chk(t.trim())){toast('المفتاح غلط');return}TOKEN=t.trim();localStorage.setItem('ghtok',TOKEN)}
+  try{const d=await kvGet('data');if(d)D=d}catch(e){}
+  admin=true;$('admin').classList.add('on');$('adminBtn').textContent='✕ قفل لوحة التحكم';renderSite();renderAdmin()};
+const TABS={site:'إعدادات الموقع',posters:'البوسترات',courses:'الكورسات والمحاضرات',news:'الأخبار',backup:'نسخة احتياطية'};
+async function renderAdmin(){
+  const A=$('adminIn');
+  let h=`<div class="tabs">${Object.entries(TABS).map(([k,v])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';renderAdmin()">${v}</button>`).join('')}</div>`;
+  if(tab=='site'){const s=D.site;h+=`<div class="f">
+   ${fld('اسم المنصة','name',s.name)}${fld('اسم المدرس','teacher',s.teacher)}${fld('المادة','subject',s.subject)}${fld('الشعار (جملة تحت الاسم)','tagline',s.tagline)}
+   ${fld('رقم واتساب (مع كود الدولة، مثال 201001234567)','whatsapp',s.whatsapp)}${fld('رقم التليفون','phone',s.phone)}${fld('نص أسفل الصفحة','footer',s.footer)}
+   <div><label>لون المنصة</label><input type="color" value="${s.color}" onchange="D.site.color=this.value;save();renderSite()"></div>
+   
+   <div><label>لوجو المدرس</label><input type="file" accept="image/*" onchange="setLogo(this)"> ${s.logo?`<button class="btn alt sm" onclick="rmLogo()">حذف</button>`:''}</div>
+   </div><div style="margin-top:10px"><label>نبذة عن المدرس</label><textarea oninput="D.site.about=this.value;save();$('aboutTxt').textContent=this.value">${esc(s.about)}</textarea></div>`}
+  if(tab=='posters'){h+=`<p><label>ارفع بوستر (صورة)</label><input type="file" accept="image/*" multiple onchange="addPosters(this)"></p>`;
+   for(const [i,p] of D.posters.entries())h+=`<div class="item row"><img class="thumb" src="${await mUrl(p.media)}"><input type="text" style="flex:1;min-width:160px" placeholder="تعليق على البوستر" value="${esc(p.caption)}" oninput="D.posters[${i}].caption=this.value;save()"><button class="btn alt sm" onclick="mv('posters',${i},-1)">↑</button><button class="btn alt sm" onclick="mv('posters',${i},1)">↓</button><button class="btn red sm" onclick="delPoster(${i})">حذف</button></div>`}
+  if(tab=='courses'){h+=`<p><button class="btn" onclick="addCourse()">+ كورس جديد</button></p>`;
+   for(const [ci,c] of D.courses.entries()){const cu=await mUrl(c.cover);
+    h+=`<div class="item"><div class="f">
+      <div><label>اسم الكورس</label><input type="text" value="${esc(c.title)}" oninput="D.courses[${ci}].title=this.value;save()"></div>
+      <div><label>الصف / المرحلة</label><input type="text" value="${esc(c.grade)}" oninput="D.courses[${ci}].grade=this.value;save()"></div>
+      <div><label>السعر بالجنيه (فاضي = مجاني)</label><input type="text" value="${esc(c.price)}" oninput="D.courses[${ci}].price=this.value;save()"></div>
+      <div><label>كود دخول الكورس للمشتركين (اختياري)</label><input type="text" value="${esc(c.code||'')}" oninput="D.courses[${ci}].code=this.value;save()"></div>
+      <div><label>صورة الكورس</label>${cu?`<img class="thumb" src="${cu}"> `:''}<input type="file" accept="image/*" onchange="setCover(${ci},this)"></div></div>
+      <label style="margin-top:8px">وصف الكورس</label><textarea oninput="D.courses[${ci}].desc=this.value;save()">${esc(c.desc)}</textarea>
+      <h3>المحاضرات</h3>`;
+    for(const [li,l] of c.lessons.entries())h+=`<div class="item"><div class="f">
+       <div><label>عنوان المحاضرة</label><input type="text" value="${esc(l.title)}" oninput="D.courses[${ci}].lessons[${li}].title=this.value;save()"></div>
+       <div><label>${l.type=='file'?'فيديو مرفوع ✔':'رابط الفيديو (YouTube / Vimeo)'}</label>${l.type=='file'?'':`<input type="url" value="${esc(l.url||'')}" oninput="D.courses[${ci}].lessons[${li}].url=this.value;save()">`}</div>
+       <div><label><input type="checkbox" ${l.free?'checked':''} onchange="D.courses[${ci}].lessons[${li}].free=this.checked;save()"> محاضرة مجانية (مفتوحة للكل)</label></div></div>
+       <label>وصف / ملاحظات</label><input type="text" value="${esc(l.desc||'')}" oninput="D.courses[${ci}].lessons[${li}].desc=this.value;save()">
+       <div class="row" style="margin-top:6px"><button class="btn alt sm" onclick="mvL(${ci},${li},-1)">↑</button><button class="btn alt sm" onclick="mvL(${ci},${li},1)">↓</button><button class="btn red sm" onclick="delLesson(${ci},${li})">حذف المحاضرة</button></div></div>`;
+    h+=`<div class="row"><button class="btn alt sm" onclick="addLink(${ci})">+ محاضرة (رابط يوتيوب)</button><span style="flex:1"></span><button class="btn alt sm" onclick="mv('courses',${ci},-1)">↑</button><button class="btn alt sm" onclick="mv('courses',${ci},1)">↓</button><button class="btn red sm" onclick="delCourse(${ci})">حذف الكورس</button></div></div>`}}
+  if(tab=='news'){h+=`<p><button class="btn" onclick="D.news.unshift({id:uid(),text:''});save();renderAdmin();renderSite()">+ خبر جديد</button></p>`;
+   D.news.forEach((n,i)=>h+=`<div class="item row"><input type="text" style="flex:1;min-width:200px" value="${esc(n.text)}" oninput="D.news[${i}].text=this.value;save();renderSite()"><button class="btn red sm" onclick="D.news.splice(${i},1);save();renderAdmin();renderSite()">حذف</button></div>`)}
+  if(tab=='backup'){h+=`<div class="note">المحتوى محفوظ أونلاين ويظهر للطلاب خلال دقيقة. الفيديوهات: ارفعها على يوتيوب (Unlisted) وحط الرابط في المحاضرة. خد نسخة احتياطية من وقت للتاني.</div><p class="row"><button class="btn" onclick="exportAll()">⬇ تنزيل نسخة احتياطية</button><label class="btn alt" style="cursor:pointer;color:var(--ink)">⬆ استرجاع نسخة<input type="file" accept=".json" hidden onchange="importAll(this)"></label></p>`}
+  A.innerHTML=h;
+}
+function fld(l,k,v){return `<div><label>${l}</label><input type="text" value="${esc(v)}" oninput="D.site['${k}']=this.value;save();renderSite()"></div>`}
+async function setLogo(i){if(!i.files[0])return;await delMedia(D.site.logo);D.site.logo=await addMedia(i.files[0]);await save();renderAdmin();renderSite();toast('تم')}
+async function rmLogo(){await delMedia(D.site.logo);D.site.logo='';await save();renderAdmin();renderSite()}
+async function addPosters(i){for(const f of i.files)D.posters.push({id:uid(),media:await addMedia(f),caption:''});await save();renderAdmin();renderSite();toast('تم رفع البوستر')}
+async function delPoster(i){if(!confirm('حذف البوستر؟'))return;await delMedia(D.posters[i].media);D.posters.splice(i,1);slideI=0;await save();renderAdmin();renderSite()}
+function mv(k,i,d){const a=D[k],j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();renderAdmin();renderSite()}
+function mvL(c,i,d){const a=D.courses[c].lessons,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();renderAdmin()}
+function addCourse(){D.courses.unshift({id:uid(),title:'كورس جديد',grade:'',price:'',desc:'',cover:'',lessons:[]});save();renderAdmin();renderSite()}
+async function delCourse(i){if(!confirm('حذف الكورس بكل محاضراته؟'))return;const c=D.courses[i];await delMedia(c.cover);for(const l of c.lessons)await delMedia(l.media);D.courses.splice(i,1);await save();renderAdmin();renderSite()}
+async function setCover(i,inp){if(!inp.files[0])return;await delMedia(D.courses[i].cover);D.courses[i].cover=await addMedia(inp.files[0]);await save();renderAdmin();renderSite()}
+function addLink(ci){D.courses[ci].lessons.push({id:uid(),title:'محاضرة جديدة',type:'url',url:'',free:false,desc:''});save();renderAdmin();renderSite()}
+async function addVideos(ci,inp){for(const f of inp.files){toast('جاري رفع '+f.name);D.courses[ci].lessons.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),type:'file',media:await addMedia(f),free:false,desc:''})}await save();renderAdmin();renderSite();toast('تم رفع الفيديو')}
+async function delLesson(ci,li){if(!confirm('حذف المحاضرة؟'))return;await delMedia(D.courses[ci].lessons[li].media);D.courses[ci].lessons.splice(li,1);await save();renderAdmin();renderSite()}
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+function exportAll(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='platform-backup.json';a.click()}
+async function importAll(i){const f=i.files[0];if(!f)return;if(!confirm('هيتم استبدال المحتوى الحالي. متأكد؟'))return;D=JSON.parse(await f.text());await save();renderAdmin();renderSite();toast('تم الاسترجاع')}
+
+(async()=>{await openDB();try{D=await kvGet('data')}catch(e){D=null}if(!D)D=JSON.parse(JSON.stringify(DEFAULT));
+ renderSite()})();
+</script>
+</body>
+</html>

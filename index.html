@@ -249,7 +249,7 @@ function addCourse(){D.courses.unshift({id:uid(),title:'كورس جديد',grade
 async function delCourse(i){if(!confirm('حذف الكورس بكل محاضراته؟'))return;const c=D.courses[i];await delMedia(c.cover);for(const l of c.lessons)await delMedia(l.media);D.courses.splice(i,1);await save();renderAdmin();renderSite()}
 async function setCover(i,inp){if(!inp.files[0])return;await delMedia(D.courses[i].cover);D.courses[i].cover=await addMedia(inp.files[0]);await save();renderAdmin();renderSite()}
 function addLink(ci){D.courses[ci].lessons.push({id:uid(),title:'محاضرة جديدة',type:'url',url:'',free:false,desc:''});save();renderAdmin();renderSite()}
-async function addVideos(ci,inp){let n=0;for(const f of inp.files){if(f.size>25*1024*1024){alert('"'+f.name+'" أكبر من ٢٥ ميجا. الفيديوهات الطويلة (المحاضرات) ارفعها على يوتيوب Unlisted وحط اللينك بزرار "رابط يوتيوب" — الرفع المباشر للمقاطع القصيرة بس.');continue}
+async function addVideos(ci,inp){let n=0;for(const f of inp.files){if(f.size>100*1024*1024){alert('"'+f.name+'" أكبر من ١٠٠ ميجا (حد الرفع المباشر). المحاضرات الطويلة ارفعها على يوتيوب Unlisted وحط اللينك بزرار "رابط يوتيوب".');continue}
   try{toast('جاري رفع '+f.name+' … استنى لما يخلص');D.courses[ci].lessons.push({id:uid(),title:f.name.replace(/\.[^.]+$/,''),type:'file',media:await ikUpload(f),free:false,desc:''});n++}catch(e){}}
   if(n){await save();renderAdmin();renderSite();toast('تم رفع الفيديو ✔')}inp.value=''}
 async function delLesson(ci,li){if(!confirm('حذف المحاضرة؟'))return;await delMedia(D.courses[ci].lessons[li].media);D.courses[ci].lessons.splice(li,1);await save();renderAdmin();renderSite()}

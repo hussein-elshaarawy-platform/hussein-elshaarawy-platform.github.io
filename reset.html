@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كلمة سر جديدة - منصة مستر حسين الشعراوي</title>
+<style>body{font-family:Tahoma,Arial,sans-serif;background:#f3f5fb;color:#1c2333;margin:0}main{max-width:420px;margin:60px auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 1px 4px #0001}input{width:100%;padding:11px;border:1px solid #c7cde0;border-radius:10px;font-size:16px;margin:6px 0;box-sizing:border-box}button{background:#1f3a8a;color:#fff;border:0;border-radius:10px;padding:12px;width:100%;font-size:16px;cursor:pointer}.msg{padding:10px;border-radius:10px;margin:8px 0;display:none}.err{background:#fde8e8;color:#b42318;display:block}.ok{background:#e6f6ec;color:#0a6b2d;display:block}</style>
+</head><body><main>
+<h2>تعيين كلمة سر جديدة</h2>
+<div id="m" class="msg"></div>
+<div id="f" style="display:none">
+<input id="p1" type="password" placeholder="كلمة السر الجديدة (6 حروف على الأقل)" autocomplete="new-password" dir="ltr">
+<input id="p2" type="password" placeholder="تأكيد كلمة السر" autocomplete="new-password" dir="ltr">
+<button id="go">حفظ كلمة السر</button>
+</div>
+</main>
+<script>
+const SU='https://ucjqkekcgdhcxvuewdbs.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjanFrZWtjZ2RoY3h2dWV3ZGJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjc4ODMsImV4cCI6MjExMTY0Mzg4M30.DuGQHIi5E4OKEitbuDNuOC2KKRM2VWGecXdK-4pvvXQ';
+const m=document.getElementById('m');
+function show(t,ok){m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+const h=new URLSearchParams(location.hash.slice(1));
+const tok=h.get('access_token'),typ=h.get('type');
+if(!tok||typ!=='recovery'){show('الرابط غير صالح أو انتهت صلاحيته. اطلب رابط جديد.')}
+else{document.getElementById('f').style.display='block'}
+document.getElementById('go').onclick=async()=>{
+ const a=document.getElementById('p1').value,b=document.getElementById('p2').value;
+ if(a.length<6)return show('كلمة السر قصيرة (6 حروف على الأقل)');
+ if(a!==b)return show('كلمتا السر غير متطابقتين');
+ try{const r=await fetch(SU+'/auth/v1/user',{method:'PUT',headers:{'apikey':SK,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+ if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.error_description||r.status)}
+ show('تم تغيير كلمة السر بنجاح. سجّل دخولك من صفحة الامتحانات.',true);document.getElementById('f').style.display='none';
+ }catch(e){show('حصلت مشكلة: '+e.message+' - اطلب رابط جديد وجرّب تاني.')}
+};
+</script></body></html>
